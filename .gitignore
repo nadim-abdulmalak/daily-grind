@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.local
+*.log
+# Personal history, old app copies and exports. Never commit.
+_private/
+daily-grind-*.json
