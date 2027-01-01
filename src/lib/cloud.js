@@ -1,5 +1,7 @@
 const URL_ = import.meta.env.VITE_SUPABASE_URL, KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-export const cloudReady = !!(URL_ && KEY);
+/** `?demo` shows invented data, so it must never reach a real account. */
+export const DEMO = new URLSearchParams(globalThis.location?.search || '').has('demo');
+export const cloudReady = !DEMO && !!(URL_ && KEY);
 
 let client;
 /** Loaded only when the cloud is set up, so the offline app never downloads it. */

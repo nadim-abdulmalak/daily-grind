@@ -6,3 +6,4 @@ dist
 # Personal history, old app copies and exports. Never commit.
 _private/
 daily-grind-*.json
+.vercel

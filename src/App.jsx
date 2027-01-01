@@ -3,9 +3,11 @@ import { BarChart3, CalendarDays, Command, ListChecks, Settings as Cog, Sun, Tim
 import { addDays, fmt, todayISO } from './domain/dates.js';
 import { makeHabit, saveGoal, saveHabit, saveProfile, setValue } from './domain/model.js';
 import { dayScore } from './domain/score.js';
+import { sampleState } from './domain/sample.js';
 import { starterState } from './domain/starter.js';
-import { createStore } from './lib/store.js';
-import { cloudReady } from './lib/cloud.js';
+import { memoryStorage } from './lib/memory.js';
+import { createStore, KEY } from './lib/store.js';
+import { cloudReady, DEMO } from './lib/cloud.js';
 import { useCloud } from './lib/useCloud.js';
 import { amount, nameOf } from './ui/bits.jsx';
 import { Today } from './ui/Today.jsx';
@@ -16,7 +18,9 @@ import { GoalSheet, Habits, HabitSheet } from './ui/Habits.jsx';
 import { Account, ImportButton, Settings } from './ui/Settings.jsx';
 import { Palette } from './ui/Palette.jsx';
 
-const store = createStore(localStorage);
+// ?demo opens twelve invented weeks in memory and never touches saved habits.
+const storage = DEMO ? memoryStorage({ [KEY]: JSON.stringify(sampleState(todayISO())) }) : localStorage;
+const store = createStore(storage);
 const PAGES = [['today', 'Today', Sun], ['week', 'Week', CalendarDays], ['progress', 'Progress', BarChart3], ['buddy', 'Buddy', Users], ['habits', 'Habits', ListChecks]];
 const TIMER = 'dg2:timer';
 const pageFromHash = () => { const p = location.hash.slice(1); return p === 'settings' || PAGES.some(([id]) => id === p) ? p : 'today'; };
@@ -40,7 +44,7 @@ export function App() {
   const today = useToday();
   const [page, setPage] = useState(pageFromHash), [iso, setIso] = useState(today), [weekIso, setWeekIso] = useState(today);
   const [sheet, setSheet] = useState(null);
-  const [timer, setTimerRaw] = useState(() => { try { return JSON.parse(localStorage.getItem(TIMER)); } catch { return null; } });
+  const [timer, setTimerRaw] = useState(() => { try { return JSON.parse(storage.getItem(TIMER)); } catch { return null; } });
   const [install, setInstall] = useState(null), [fresh, setFresh] = useState(null);
   const cloud = useCloud(store, state, today);
   const update = store.update;
@@ -55,7 +59,7 @@ export function App() {
 
   const go = useCallback((p) => { history.pushState(null, '', `#${p}`); setPage(p); window.scrollTo(0, 0); }, []);
   useEffect(() => { const f = () => setPage(pageFromHash()); window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, []);
-  useEffect(() => { window.addEventListener('storage', store.onStorage); return () => window.removeEventListener('storage', store.onStorage); }, []);
+  useEffect(() => { if (DEMO) return undefined; window.addEventListener('storage', store.onStorage); return () => window.removeEventListener('storage', store.onStorage); }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = state.profile.theme;
     document.querySelector('meta[name=theme-color]').content = { grind: '#0e0c0b', glow: '#211324', paper: '#f1e9dd' }[state.profile.theme];
@@ -76,7 +80,7 @@ export function App() {
   useEffect(() => { const p = left ? navigator.setAppBadge?.(left) : navigator.clearAppBadge?.(); p?.catch?.(() => {}); }, [left]);
 
   const setTimer = (t) => {
-    if (t) localStorage.setItem(TIMER, JSON.stringify(t)); else localStorage.removeItem(TIMER);
+    if (t) storage.setItem(TIMER, JSON.stringify(t)); else storage.removeItem(TIMER);
     setTimerRaw(t);
     if (t || !timer) return;
     const mins = Math.round((Date.now() - timer.start) / 60000), h = state.habits.find((x) => x.id === timer.habitId);
