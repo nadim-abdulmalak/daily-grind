@@ -52,4 +52,4 @@ Then open http://localhost:5180, or http://localhost:5180/?demo for the sample d
 
 ---
 
-Designed and directed by [Nadim Abdul Malak](https://github.com/cook-with-claude), built with Claude Code. [MIT licence](LICENSE).
+Designed and directed by [Nadim Abdul Malak](https://github.com/nadim-abdulmalak), built with Claude Code. [MIT licence](LICENSE).
